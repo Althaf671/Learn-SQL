@@ -45,3 +45,9 @@ No: 13, 16, 17, 19, 20
 
 # Section 18.1 [x]
 No: 12, 13
+
+Penjelasan:
+Membuat tabel copy dari table employee berisi semua row asli dari table employee.
+
+Penjelasan:
+Membuat tabel copy dari table departments berisi semua row asli dari table departments;

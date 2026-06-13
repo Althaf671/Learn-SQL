@@ -1,0 +1,1478 @@
+----- DP 12-1 -----
+-- No 8
+CREATE TABLE copy_employees
+    AS (SELECT * FROM employees);
+Penjelasan:
+Membuat tabel copy dari table employee berisi semua row asli dari table employee.
+
+CREATE TABLE copy_departments
+    AS (SELECT * FROM departments);
+Penjelasan:
+Membuat tabel copy dari table departments berisi semua row asli dari table departments;
+
+-- No 9
+DESCRIBE copy_employees;
+SELECT * FROM copy_employees;
+DESCRIBE copy_departments;
+SELECT * FROM copy_departments;
+Penjelasan: Dua baris pertama dipakai untuk memeriksa struktur kolom tabel copy_employees 
+dan menampilkan seluruh datanya agar isi tabel terlihat jelas. Hal serupa berlaku untuk tabel
+copy_departments, di mana format kolom divalidasi terlebih dahulu sebelum melihat isi data 
+yang tersimpan di dalamnya.
+
+-- No 11
+INSERT INTO copy_departments(
+    department_id, 
+    department_name, 
+    manager_id, 
+    location_id)
+VALUES
+    (200, 'Human Resource', 205, 1500);
+Penjelasan: Query ini digunakan untuk memasukkan satu baris data baru ke dalam tabel 
+copy_departments dengan mengisi kolom id departemen, nama departemen, id manajer, dan id 
+lokasi secara spesifik. Dengan cara ini, dipastikan setiap nilai yang dikirimkan masuk ke 
+dalam kolom yang tepat sesuai dengan struktur tabel yang telah ditentukan.
+
+-- No 13
+INSERT INTO copy_departments
+VALUES
+    (210, 'Estate Management', 102, 700);
+Penjelasan: 
+Perintah ini berfungsi untuk memasukkan satu baris data baru ke dalam tabel copy_departments
+ tanpa perlu menyebutkan nama kolom secara eksplisit. Cara ini menuntut penulisan nilai-nilai
+  ini dengan urutan yang sama persis seperti saat tabel ini pertama kali dibuat.
+
+-- No 21 (will return error)
+INSERT INTO copy_employees (
+    employee_id, 
+    first_name, 
+    last_name, 
+    phone_number, 
+    hire_date,
+    job_id,
+    salary)
+VALUES (
+    302, 'Grigorz', 'Polanski', '8586667641', '15-Jun-2017', 'IT-PROG', 4200);
+Penjelasan:
+Query error, karena email kosong yang dimana harusnya wajib.
+
+-- No 23 (success version from query no 21)
+INSERT INTO copy_employees (
+    employee_id, 
+    first_name, 
+    last_name, 
+    email,
+    phone_number, 
+    hire_date,
+    job_id,
+    salary)
+VALUES (
+    302, 'Grigorz', 'Polanski', 'gpolanski', '', '15-Jun-2017', 'IT-PROG', 4200);
+Penjelasan:
+Query sukses dari query no 22 yang gagal.
+
+-- No 25
+INSERT INTO copy_employees (
+    employee_id, 
+    first_name, 
+    last_name, 
+    email,
+    phone_number, 
+    hire_date,
+    job_id,
+    salary)
+VALUES (
+    304, 'Test', 'USER', 't_user', 4159982019, SYSDATE, 'ST_CLERK', 2500);
+Penjelasan: 
+Query ini digunakan untuk menambahkan data karyawan baru ke dalam tabel copy_employees 
+dengan menyertakan informasi lengkap, termasuk email yang sebelumnya menyebabkan error. 
+Penggunaan fungsi SYSDATE berfungsi untuk secara otomatis mencatat waktu hari ini ke dalam 
+kolom tanggal masuk karyawan ini.
+
+-- No 26
+SELECT first_name, TO_CHAR(hire_date, 'Month, fmdd, yyyy')
+FROM employees
+WHERE employee_id = 101;
+Penjelasan: 
+Query ini digunakan untuk menampilkan nama depan karyawan dengan id 101 sekaligus mengubah 
+format tanggal masuknya menjadi bentuk bulan, tanggal, dan tahun yang lebih mudah dibaca. 
+Fungsi TO_CHAR membantu mengatur tampilan teks tanggal ini agar sesuai dengan kebutuhan 
+laporan tanpa mengubah data asli yang tersimpan di dalam database.
+
+-- No 27
+INSERT INTO copy_employees (
+    employee_id,
+    first_name,
+    last_name,
+    email,
+    phone_number,
+    hire_date,
+    job_id,
+    salary)
+VALUES (
+    301, 
+    'Katie', 
+    'Hernandez', 
+    'kherandez', 
+    '8586667641', 
+    TO_DATE('July 8, 2017', 'Month, fmdd, yyyy'),
+    'MK_REP', 
+    4200);
+Penjelasan: 
+Query ini berfungsi untuk menambahkan data karyawan baru ke dalam tabel copy_employees 
+dengan menentukan format tanggal secara spesifik menggunakan fungsi TO_DATE. Dengan cara ini,
+ database dapat mengenali input teks yang ditulis sebagai nilai tanggal yang valid sesuai 
+ dengan format yang diinginkan.
+
+-- No 28
+INSERT INTO copy_employees (
+    employee_id,
+    first_name,
+    last_name,
+    email, 
+    phone_number,
+    hire_date,
+    job_id,
+    salary)
+VALUES (
+    303,
+    'Angelina',
+    'Wright',
+    'awright',
+    '4159982010',
+    TO_DATE('July 10, 2017 17:20', 'Month fmdd, yyyy HH24:MI'),
+    'MK_REP',
+    3600);
+Penjelasan: 
+Query ini berfungsi untuk memasukkan data karyawan baru ke dalam tabel copy_employees dengan 
+mencatat waktu masuk yang mendetail, termasuk jam dan menitnya. Penggunaan format HH24:MI 
+pada fungsi TO_DATE memastikan waktu yang dimasukkan sesuai dengan format standar 24 jam yang 
+dipahami oleh sistem database.
+
+SELECT first_name, last_name
+    TO_CHAR(hire_date, 'dd-Mon-YYYY HH24:MI') As "Date and Time"
+FROM copy_employees
+WHERE employee_id = 303;
+Penjelasan: 
+Query ini digunakan untuk menampilkan nama depan dan belakang karyawan dengan id 303 
+sekaligus mengubah format tanggal masuknya agar menampilkan informasi jam dan menit. 
+Penulisan kolom Date and Time dengan tanda kutip berfungsi sebagai alias agar label kolom 
+pada hasil tampilan lebih mudah dipahami.
+
+-- No 31
+INSERT INTO sales_reps(id, name, salary, commission_pct)
+    SELECT employee_id, last_name, salary, commission_pct
+    FROM employees
+    WHERE job_id LIKE '%REP%';
+Penjelasan: 
+Perintah ini digunakan untuk menyalin data karyawan yang memiliki jabatan terkait dengan 
+perwakilan penjualan ke dalam tabel sales_reps secara sekaligus. Dengan menggunakan subquery
+setelah perintah insert, sekumpulan data dari tabel sumber dapat dipindahkan berdasarkan 
+kriteria tertentu tanpa perlu menambahkannya satu per satu secara manual.
+
+-- No 33
+INSERT INTO sales_reps
+    SELECT * FROM employees;
+Penjelasan: 
+Perintah ini berfungsi untuk memasukkan seluruh isi data dari tabel employees ke dalam 
+tabel sales_reps tanpa terkecuali. Cara ini sangat efisien untuk memindahkan atau menyalin
+data dalam jumlah besar dengan satu perintah saja selama struktur kolom antara tabel sumber 
+dan tabel tujuan sudah sesuai.
+
+----- DP 12-2 -----
+-- No 7
+UPDATE copy_employees
+SET phone_number = '123456'
+WHERE employee_id
+Penjelasan: 
+Perintah ini bertujuan untuk memperbarui nomor telepon karyawan menjadi 123456, 
+namun query ini tidak akan berjalan karena kehilangan kondisi filter pada bagian 
+klausa WHERE. Tanpa nilai spesifik yang ditentukan, database tidak mengetahui baris data 
+mana yang harus diubah sehingga perintah ini akan menghasilkan kesalahan sintaks.
+
+-- No 8
+UPDATE copy_employees
+SET phone_number = '654321', last_name = 'Jones'
+WHERE employee_id >= 303;
+Penjelasan: Perintah ini berfungsi untuk mengubah nomor telepon menjadi 654321 dan nama 
+belakang menjadi Jones bagi semua karyawan yang memiliki id 303 atau lebih tinggi. Dengan 
+menggunakan operator perbandingan dalam klausa WHERE, sekumpulan data yang memenuhi kriteria 
+angka ini dapat diperbarui sekaligus dalam satu tindakan.
+
+-- No 9
+UPDATE copy_employees
+SET phone_number = '654321', last_name = 'Jones'
+Penjelasan: 
+Perintah ini bertujuan untuk memperbarui nomor telepon dan nama belakang untuk semua karyawan
+ yang ada di dalam tabel ini secara sekaligus tanpa terkecuali. Karena tidak ada klausa 
+ WHERE yang membatasi cakupan data, sistem akan menerapkan perubahan ini ke setiap baris 
+ yang tersedia dalam tabel, sehingga perlu sangat berhati-hati saat mengeksekusi perintah ini.
+
+-- No 10
+UPDATE copy_employees
+SET salary = (
+    SELECT salary
+    FROM copy_employees
+    WHERE employee_id = 100)
+WHERE employee_id = 101;
+Penjelasan: 
+Perintah ini bertujuan untuk menyalin nilai gaji dari karyawan dengan id 100 dan menggunakannya 
+untuk memperbarui gaji karyawan dengan id 101. Penggunaan subquery di dalam klausa SET memungkinkan
+pemindahan data antar baris di dalam tabel yang sama secara dinamis berdasarkan nilai referensi yang ditentukan.
+
+-- No 12
+UPDATE copy_employees
+SET salary = (
+    SELECT salary
+    FROM copy_employees
+    WHERE employee_id = 100)
+WHERE employee_id = 101;
+Penjelasan:
+Perintah ini bertujuan untuk menyalin nilai gaji dari karyawan dengan id 100 dan menggunakannya 
+untuk memperbarui gaji karyawan dengan id 101. Penggunaan subquery di dalam klausa SET memungkinkan 
+pemindahan data antar baris di dalam tabel yang sama secara dinamis berdasarkan nilai referensi yang 
+ditentukan.
+
+-- No 14
+UPDATE copy_employees
+SET salary = (
+    SELECT salary
+    FROM employees
+    WHERE employee_id = 205)
+WHERE employee_id = 202;
+Penjelasan:
+Perintah ini bertujuan untuk memperbarui nilai gaji karyawan dengan id 202 dengan mengambil 
+nilai gaji dari karyawan lain yang memiliki id 205. Penggunaan subquery pada klausa SET 
+memungkinkan kamu untuk menyinkronkan data antar baris secara dinamis, di mana sistem akan 
+mencari nilai gaji dari karyawan 205 terlebih dahulu sebelum menerapkannya ke baris karyawan 202.
+
+-- No 16
+ALTER TABLE copy_employees
+ADD (department_name varchar2(30) NOT NULL);
+Penjelasan:
+Perintah ini digunakan untuk menambahkan kolom baru bernama department_name ke dalam tabel 
+copy_employees dengan tipe data varchar2 yang memiliki panjang maksimal 30 karakter. 
+Atribut NOT NULL yang disertakan dalam perintah ini memaksa setiap baris data di dalam 
+tabel ini wajib memiliki nilai pada kolom baru, sehingga tidak diperbolehkan adanya data 
+kosong atau null.
+
+UPDATE copy_employees e
+SET e.department_name = (
+    SELECT d.department_name
+    FROM departments d
+    WHERE e.department_id = d.department_id);
+Perintah ini digunakan untuk memperbarui kolom department_name pada tabel copy_employees 
+dengan mengambil data dari tabel departments. Dengan menggunakan alias e untuk copy_employees 
+dan d untuk departments, query ini melakukan sinkronisasi data berdasarkan kecocokan 
+department_id di kedua tabel ini. Ini adalah cara yang efisien untuk mengisi atau memperbarui 
+data berdasarkan relasi antar tabel atau korelasi subquery.
+
+-- No 18
+DELETE FROM copy_employees
+WHERE employee_id = 303;
+Perintah ini digunakan untuk menghapus satu baris data tertentu dari tabel copy_employees.
+ Dengan menyertakan klausa WHERE yang diikuti oleh kondisi employee_id bernilai 303, 
+ sistem hanya akan memproses penghapusan pada baris yang memiliki identitas ini. 
+ Data lain di luar kriteria ini akan tetap tersimpan dengan aman di dalam tabel.
+
+-- No 29
+DELETE FROM copy_employees
+WHERE department_id = (
+    SELECT department_id
+    FROM departments
+    WHERE department_name = 'Shipping');
+Perintah ini digunakan untuk menghapus semua data karyawan yang bekerja di departemen 
+dengan nama Shipping. Proses ini melibatkan subquery untuk mencari terlebih dahulu ID 
+departemen yang sesuai dengan nama Shipping di dalam tabel departments, kemudian sistem 
+akan menggunakan ID ini sebagai kriteria dalam klausa WHERE untuk menghapus baris 
+yang relevan dari tabel copy_employees.
+
+-- No 20
+DELETE FROM copy_employees e
+WHERE e.manager_id IN (
+    SELECT d.manager_id
+    FROM employees d
+    HAVING COUNT (d.department_id) < 2
+    GROUP BY d.manager_id);
+Perintah ini berfungsi untuk menghapus data karyawan dari tabel copy_employees berdasarkan 
+kriteria manajer tertentu. Secara spesifik, subquery yang berada di dalam klausa WHERE 
+akan mencari ID manajer dari tabel employees yang mengelola kurang dari dua departemen. 
+Setelah ID manajer ini ditemukan, sistem akan menghapus seluruh karyawan dari tabel 
+copy_employees yang berada di bawah pengawasan manajer-manajer ini.
+
+-- No 22
+UPDATE copy_employees
+SET last_name = (
+    SELECT last_name
+    FROM copy_employees
+    WHERE employee_id = 999)
+WHERE employee_id = 101;
+Perintah ini bertujuan untuk memperbarui nama belakang karyawan dengan id 101 dengan 
+mengambil data nama belakang dari karyawan dengan id 999. Penggunaan subquery pada klausa 
+SET memungkinkan sinkronisasi data antar baris di dalam tabel yang sama secara dinamis, di 
+mana sistem akan menyalin nilai dari satu referensi untuk diterapkan ke target yang ditentukan 
+dalam klausa WHERE.
+
+-- No 24
+UPDATE employees SET department_id = 15
+WHERE employee_id = 100;
+Perintah ini bertujuan untuk memperbarui data departemen pada tabel employees. Dengan 
+menggunakan klausa WHERE, sistem secara spesifik akan mengubah nilai pada kolom department_id
+menjadi 15 hanya untuk baris data yang memiliki employee_id bernilai 100.
+
+DELETE FROM departments WHERE department_id = 10;
+Perintah untuk hapsu dari kolom departments dimana id departemen nya adalah 10.
+
+UPDATE employees SET department_id = 10
+WHERE department_id = 20;
+Perintah ini bertujuan untuk memindahkan seluruh karyawan yang saat ini berada di 
+departemen dengan ID 20 ke departemen baru dengan ID 10. Dengan menerapkan klausa WHERE, 
+sistem secara otomatis melakukan pembaruan massal pada semua baris yang memenuhi kriteria 
+ini dalam satu eksekusi.
+
+-- No 28
+SELECT 
+    e.employee_id,
+    e.salary,
+    d.department_name
+FROM employees e
+    JOIN departments d
+    USING (department_id)
+WHERE job_id = 'ST_CLERK'
+AND location_id = 1500
+    FOR UPDATE
+ORDER BY e.employee_id;
+Perintah ini digunakan untuk mengambil data identitas karyawan, besaran gaji, dan nama 
+departemen dengan menggabungkan dua tabel yaitu employees dan departments menggunakan kolom
+penghubung department_id. Filter diterapkan pada baris yang memiliki kode pekerjaan ST_CLERK
+serta berlokasi di area dengan ID 1500. Klausa FOR UPDATE berfungsi mengunci baris data 
+yang terpilih agar tidak dapat diubah oleh sesi lain sampai transaksi selesai, dan hasilnya
+akan diurutkan berdasarkan ID karyawan secara menaik.
+
+----- DP 12-3 -----
+-- No 8
+CREATE TABLE my_employees (
+    hire_date   DATE DEFAULT SYSDATE,
+    first_name  VARCHAR2(15)
+    last_name   VARCHAR2(15));
+Perintah ini membuat tabel my_employees dengan kolom hire_date (tanggal default saat ini), 
+first_name, dan last_name (tipe karakter). Ada kesalahan sintaks karena kurangnya tanda koma
+ antara kolom first_name dan last_name.
+
+-- No 9
+INSERT INTO my_employees (
+    hire_date, 
+    first_name,
+    last_name)
+VALUES (
+    DEFAULT,
+    'Angelina',
+    'Wright');
+
+INSERT INTO my_employees (
+    first_name,
+    last_name)
+VALUES (
+    'Angelina',
+    'Wright');
+Dua perintah ini memasukkan data ke tabel my_employees. Perintah pertama mengisi hire_date
+ dengan nilai default sistem, sedangkan perintah kedua membiarkan hire_date terisi otomatis
+ karena konfigurasi kolom ini. Keduanya menghasilkan baris data serupa dengan nilai 
+ Angelina sebagai nama depan dan Wright sebagai nama belakang.
+
+-- No 10
+UPDATE my_employees
+SET hire_date = DEFAULT
+WHERE last_name = 'Wright';
+Perintah ini mengubah nilai kolom hire_date menjadi nilai bawaan sistem untuk semua 
+baris yang memiliki last_name Wright.
+
+-- No 13
+MERGE INTO copy_emp c USING employees e
+    ON (c.employee_id = e.employee_id)
+WHEN MATCHED THEN UPDATE
+    SET
+        c.last_name = e.last_name,
+        c.department_id = e.department_id
+WHEN NOT MATCHED THEN INSERT
+    VALUES (e/employee_id, e.last_name, e.department_id);
+Perintah ini menggunakan klausa MERGE untuk menyinkronkan tabel copy_emp dengan data 
+dari tabel employees. Jika ID karyawan ditemukan di kedua tabel, sistem memperbarui 
+nama belakang dan ID departemen. Jika ID tidak ditemukan, sistem menambahkan data karyawan 
+baru ini ke dalam tabel. Terdapat kesalahan penulisan simbol pada bagian INSERT, 
+yaitu penggunaan tanda bagi (/) pada e/employee_id yang seharusnya menggunakan titik (.).
+
+-- No 21
+INSERT ALL INTO clause VALUES clause SUBQUERY;
+
+INSERT ALL
+    INTO my_employees
+        VALUES (
+            hire_date,
+            first_name,
+            last_name)
+    INTO copy_my_employees
+        VALUES (
+            hire_date,
+            first_name,
+            last_name)
+SELECT 
+    hire_date, 
+    first_name, 
+    last_name
+FROM employees;
+Perintah ini menggunakan fitur multi-table insert untuk menyalin data dari tabel 
+employees ke dua tabel tujuan sekaligus, yaitu my_employees dan copy_my_employees. 
+Data diambil melalui subquery dari tabel employees, lalu disebarkan ke semua tabel 
+yang tercantum dalam klausa INTO secara bersamaan dalam satu eksekusi.
+
+----- DP 13-1 -----
+-- No 13
+DESCRIBE jobs;
+Perintah ini menampilkan struktur tabel jobs, termasuk nama kolom, tipe data, serta 
+informasi apakah kolom ini mengizinkan nilai null. Ini memberikan gambaran lengkap 
+mengenai skema tabel ini.
+
+-- No 19
+CREATE TABLE my_cd_collection (
+    cd_number       NUMBER(3),
+    title           VARCHAR2(20),
+    artist          VARCHAR2(20),
+    purchase_date   DATE DEFAULT SYSDATE);
+
+CREATE TABLE my_friends (
+    first_name  VARCHAR2(20),
+    last_name   VARCHAR2(30),
+    email       VARCHAR2(30),
+    phone_num   VARCHAR2(12),
+    birth_date  DATE);
+Perintah ini membuat dua tabel baru. Tabel my_cd_collection menyimpan data koleksi 
+CD dengan kolom nomor, judul, artis, dan tanggal pembelian yang otomatis terisi tanggal 
+sistem. Tabel my_friends menyimpan data teman dengan kolom nama depan, nama belakang, 
+email, nomor telepon, dan tanggal lahir.
+
+-- No 30
+SELECT table_name, status
+FROM USER_TABLE;
+
+SELECT table_name, status
+FROM ALL_TABLES;
+
+Perintah pertama menampilkan daftar tabel dan statusnya yang dimiliki oleh pengguna saat 
+ini dari data dictionary USER_TABLES. Perintah kedua menampilkan daftar seluruh tabel dan
+statusnya yang dapat diakses oleh pengguna dari data dictionary ALL_TABLES.
+
+-- No 31
+SELECT * 
+FROM user_indexes;
+
+SELECT * 
+FROM user_objects
+WHERE object_type = 'SEQUENCE';
+
+Perintah pertama mengambil seluruh informasi mengenai indeks yang dibuat oleh pengguna saat
+ini dari kamus data USER_INDEXES. Perintah kedua menampilkan semua objek milik pengguna 
+yang bertipe SEQUENCE dari kamus data USER_OBJECTS.
+
+----- DP 13-2 -----
+-- No 11
+CREATE TABLE time_ex1
+(exact_time TIMESTAMP);
+
+INSERT INTO time_ex1
+VALUES ('10-Jun-2017 10:52;29.123456');
+
+INSERT INTO time_ex1
+VALUES (SYSDATE);
+
+INSERT INTO time_ex1
+VALUES (SYSTIMESTAMP);
+
+SELECT *
+FROM time_ex1;
+
+Perintah pertama membuat tabel time_ex1 dengan kolom exact_time bertipe TIMESTAMP. 
+Tiga perintah INSERT berikutnya memasukkan data waktu: baris pertama menggunakan literal TIMESTAMP, 
+baris kedua menggunakan SYSDATE (tanpa fraksi detik), dan baris ketiga menggunakan SYSTIMESTAMP 
+(dengan fraksi detik). Perintah SELECT terakhir menampilkan seluruh data yang tersimpan.
+
+-- No 14
+CREATE TABLE time_ex2 (time_with_offset TIMESTAMP WITH TIME ZONE);
+
+INSERT INTO time_ex2
+VALUES (SYSTIMESTAMP);
+
+INSERT INTO time_ex2
+VALUES ('10-Jun-2017 10:52:29.123456 AM +2:00');
+
+SELECT *
+FROM time_ex2;
+
+Perintah pertama membuat tabel time_ex2 dengan kolom time_with_offset yang mendukung penyimpanan data 
+waktu beserta zona waktunya. Dua perintah INSERT berikutnya memasukkan data: baris pertama menggunakan 
+waktu sistem saat ini melalui SYSTIMESTAMP, dan baris kedua menggunakan literal TIMESTAMP yang menyertakan 
+informasi zona waktu secara spesifik. Perintah SELECT terakhir menampilkan seluruh data yang tersimpan beserta 
+keterangan zona waktunya.
+
+-- No 15
+CREATE TABLE time_ex3 (
+    first_column    TIMESTAMP WITH TIME ZONE,
+    second_column   TIMESTAMP WITH LOCAL TIME ZONE);
+
+INSERT INTO time_ex3 (
+    first_column,
+    second_column)
+VALUES (
+    '15-Jul-2017 08:00:00 AM -07:00',
+    '15-Nov-2017 08:00:00');
+
+Perintah pertama membuat tabel time_ex3 dengan dua kolom yang menyimpan data waktu: kolom pertama menyimpan 
+waktu beserta informasi zona waktu secara eksplisit, sedangkan kolom kedua menyimpan waktu yang akan disesuaikan 
+secara otomatis ke zona waktu sesi pengguna saat ini. Dua perintah INSERT ini mengisi data: baris pertama 
+memasukkan waktu dengan offset zona waktu tertentu, dan baris kedua memasukkan waktu tanpa offset yang kemudian
+dinormalisasi berdasarkan zona waktu lokal database.
+
+-- No 16
+SELECT *
+FROM time_ex3;
+Perintah ini menampilkan seluruh data yang telah tersimpan di dalam tabel time_ex3, termasuk nilai dari 
+kolom yang menyimpan informasi zona waktu secara eksplisit dan nilai dari kolom yang telah disesuaikan 
+secara otomatis ke zona waktu sesi pengguna saat ini.
+
+-- No 19
+CREATE TABLE time_ex4 (
+    loan_duration1      INTERVAL YEAR(3) TO MONTH,
+    loan_duration2      INTERVAL YEAR(2) TO MONTH);
+
+INSERT INTO time_ex4 (
+    loan_duration1
+    loan_duration2)
+VALUES INTO time_ex4 (
+    INTERVAL '120' MONTH(3),
+    INTERVAL '3-6' YEAR TO MONTH);
+
+SELECT SYSDATE + loan_duration1 AS "120 months from now",
+       SYSDATE + loan_duration2 AS "3 years 6 months from now"
+FROM time_ex4;
+Perintah pertama membuat tabel time_ex4 dengan dua kolom bertipe INTERVAL yang digunakan untuk menyimpan 
+selisih waktu dalam tahun dan bulan. Perintah kedua memasukkan data durasi: kolom pertama menggunakan format
+INTERVAL dalam satuan bulan, dan kolom kedua menggunakan format tahun ke bulan. Perintah ketiga melakukan 
+kalkulasi tanggal dengan menambahkan durasi yang tersimpan pada tabel ke waktu sistem saat ini (SYSDATE),
+kemudian menampilkan hasilnya dengan alias yang informatif.
+
+-- No 21
+CREATE TABLE time_ex5 (
+    day_duration1 INTERVAL DAY(3) TO SECOND,
+    day_duration2 INTERVAL DAY(3) TO SECOND);
+
+INSERT INTO time_ex5 (
+    day_duration1,
+    day_duration2)
+VALUES (
+    INTERVAL '25' DAY(2),
+    INTERVAL '4 10:30;10' DAY TO SECOND);
+
+SELECT SYSTDATE + day_duration1 AS "25 Days from now",
+    TO_CHAR(SYSDATE + day_duration2, 'dd-Mon-yyyy hh:mi:ss')
+    AS "precise days and time from now"
+FROM time_ex5;
+Perintah pertama membuat tabel time_ex5 dengan dua kolom bertipe INTERVAL yang digunakan untuk menyimpan 
+selisih waktu dalam hari, jam, menit, dan detik. Perintah kedua memasukkan data durasi: kolom pertama 
+menggunakan format interval hari, dan kolom kedua menggunakan format interval hari ke detik. Perintah ketiga 
+melakukan kalkulasi tanggal dengan menambahkan durasi yang tersimpan pada tabel ke waktu sistem saat ini, 
+serta memformat output kolom kedua menjadi string agar informasi waktu lebih presisi.
+
+----- DP 13-3 -----
+-- No 9
+ALTER TABLE tablename
+ADD (column name data type [DEFAULT expression]),
+column name data type [DEFAULT expression], ...
+
+ALTER TABLE my_cd_collection
+ADD (release_date DATE DEFAULT SYSDATE);
+
+ALTER TABLE my_friends
+ADD (favorite_game VARCHAR2(30));
+Perintah pertama adalah sintaks umum untuk mengubah struktur tabel dengan menambahkan satu atau lebih kolom 
+baru beserta tipe data dan nilai default opsional. Dua perintah berikutnya menerapkan aksi ini secara
+spesifik: menambah kolom release_date pada tabel my_cd_collection dengan nilai default tanggal saat ini, 
+serta menambah kolom favorite_game pada tabel my_friends.
+
+-- No 12
+CREATE TABLE mod_emp (
+    last_name VARCHAR2(20),
+    salary NUMBER(8, 2));
+
+ALTER TABLE mod_emp
+    MODIFY (last_name VARCHAR2(30));
+
+ALTER TABLE mod_emp
+    MODIFY (last_name VARCHAR2(10));
+
+ALTER TABLE mod_emp
+    MODIFY (salary NUMBER(10, 2));
+
+ALTER TABLE mod_emp
+    MODIFY (salary NUMBER(8, 2) DEFAULT 50);
+Perintah pertama membuat tabel mod_emp dengan kolom last_name dan salary. Perintah ALTER TABLE MODIFY 
+berikutnya melakukan perubahan struktur: mengubah kapasitas last_name menjadi 30 karakter, memperkecil 
+kapasitasnya menjadi 10 karakter, memperbesar presisi kolom salary, serta menetapkan nilai default 50 untuk 
+kolom salary agar setiap entri baru tanpa nilai akan otomatis terisi angka ini.
+
+-- No 13
+ALTER TABLE mod_emp
+    MODIFY (last_name VARCHAR2(10));
+
+ALTER TABLE mod_emp
+    MODIFY (last_name VARCHAR2(30));
+
+Perintah pertama mengubah ukuran kolom last_name pada tabel mod_emp menjadi maksimal 10 karakter, 
+sedangkan perintah kedua meningkatkan kapasitas kolom ini menjadi maksimal 30 karakter agar dapat 
+menampung data nama yang lebih panjang.
+
+-- No 14
+ALTER TABLE mod_emp
+    MODIFY (salary NUMBER(10, 2));
+
+ALTER TABLE mod_emp
+    MODIFY (salary NUMBER(8, 2) DEFAULT 50);
+Perintah pertama meningkatkan presisi atau kapasitas penyimpanan data pada kolom salary menjadi 10 digit 
+dengan 2 digit di belakang koma. Perintah kedua mengubah kembali spesifikasi kolom salary menjadi 8 digit 
+dengan 2 digit di belakang koma, sekaligus menetapkan nilai default 50 yang akan otomatis mengisi kolom 
+ini jika tidak ada data yang dimasukkan saat proses penambahan baris baru.
+
+-- No 16
+ALTER TABLE my_cd_collection
+DROP COLUMN release_date;
+
+ALTER TABLE my_friends
+DROP COLUMN favorite_game;
+Perintah pertama menghapus kolom release_date dari tabel my_cd_collection. Perintah kedua menghapus kolom 
+favorite_game dari tabel my_friends. Kedua perintah ini secara permanen menghilangkan kolom beserta seluruh 
+data yang tersimpan di dalamnya dari masing-masing tabel ini.
+
+-- No 17
+ALTER TABLE tablename 
+    SET UNUSED (column name);
+
+ALTER TABLE copy_employees
+    SET UNUSED (email);
+Perintah pertama adalah sintaks umum untuk menandai kolom dalam tabel sebagai tidak terpakai (UNUSED), 
+yang membuat kolom ini tidak terlihat dan tidak dapat diakses meskipun data fisiknya masih tersimpan 
+di database. Perintah kedua menerapkan aksi ini secara spesifik pada kolom email di tabel copy_employees, 
+yang merupakan langkah awal yang efisien sebelum nantinya menghapus data ini secara permanen untuk 
+meminimalkan beban kerja pada sistem.
+
+-- No 18
+ALTER TABLE copy_employees
+    DROP UNUSED COLUMNS;
+Perintah ini berfungsi untuk membebaskan ruang penyimpanan secara permanen dengan cara menghapus data 
+fisik kolom yang sebelumnya telah ditandai sebagai UNUSED pada tabel copy_employees. Ini merupakan 
+langkah akhir dalam manajemen skema tabel setelah kolom ini tidak lagi diperlukan.
+
+-- No 21
+DROP TABLE tablename;
+DROP TABLE copy_employees;
+Perintah pertama merupakan sintaks dasar untuk menghapus tabel beserta seluruh data dan struktur 
+kolomnya secara permanen dari basis data. Perintah kedua adalah implementasi spesifik dari sintaks 
+ini untuk menghapus tabel copy_employees sepenuhnya. Setelah perintah ini dijalankan, semua 
+informasi yang tersimpan di dalam tabel ini tidak dapat dikembalikan lagi kecuali melalui 
+proses pemulihan database.
+
+-- No 23
+FLASHBACK TABLE copy_employees TO BEFORE DROP;
+Perintah ini digunakan untuk membatalkan proses penghapusan tabel (DROP TABLE) dan memulihkan kembali 
+tabel copy_employees beserta seluruh data, indeks, dan constraint yang dimilikinya sebelum tabel ini 
+dihapus. Fitur ini memanfaatkan mekanisme Recycle Bin di dalam database Oracle untuk mengembalikan objek 
+yang tidak sengaja terhapus.
+
+-- No 24
+SELECT 
+    original_name, 
+    operation, 
+    droptime
+FROM user_recyclebin;
+Perintah ini berfungsi untuk menampilkan daftar objek yang berada di dalam Recycle Bin milik pengguna 
+saat ini. Hasil query akan menyajikan informasi mengenai nama asli tabel sebelum dihapus, jenis operasi 
+yang dilakukan (dalam hal ini DROP TABLE), serta waktu tepat saat tabel ini dihapus.
+
+-- No 25
+DROP TABLE copy_employees PURGE;
+Perintah ini menghapus tabel copy_employees secara permanen dari basis data tanpa menyimpannya ke 
+dalam Recycle Bin. Dengan menambahkan klausa PURGE, tabel ini tidak dapat dipulihkan kembali 
+menggunakan perintah FLASHBACK, sehingga data akan langsung hilang secara total dari penyimpanan.
+
+-- No 26
+RENAME old_name TO new_name;
+RENAME my_cd_collection TO my_music;
+Perintah pertama adalah sintaks standar untuk mengubah nama objek di basis data, seperti tabel. 
+Perintah kedua secara spesifik mengubah nama tabel my_music_collection menjadi my_music. Semua data 
+dan struktur yang ada pada tabel ini tetap dipertahankan, namun kini diakses dengan nama baru.
+
+-- No 29
+COMMENT ON TABLE employees
+    IS 'Western Region Only';
+Perintah ini digunakan untuk menambahkan deskripsi atau keterangan pada objek tabel di dalam basis data. 
+Secara spesifik, perintah ini memberikan komentar pada tabel employees dengan teks 'Western Region Only', 
+yang bertujuan untuk memberikan dokumentasi tambahan bagi administrator atau pengembang database mengenai 
+batasan atau cakupan data yang tersimpan di dalam tabel ini.
+
+-- No 30
+SELECT 
+    table_name,
+    comments
+FROM user_tab_comments;
+
+COMMENT ON TABLE employees IS ' ';
+Perintah ini berfungsi untuk menampilkan nama tabel dan deskripsi yang tersimpan pada tampilan 
+user_tab_comments milik pengguna, sedangkan perintah kedua menghapus isi komentar pada tabel employees 
+dengan menetapkan nilai kosong.
+
+----- DP 14-1 -----
+-- No 10
+CREATE TABLE clients (
+    client_number   NUMBER(4),
+    first_name      VARCHAR2(14),
+    last_name       VARCHAR2(13));
+Perintah ini berfungsi untuk membuat tabel baru di dalam database dengan nama clients yang memiliki 
+tiga kolom utama: client_number dengan tipe data NUMBER berkapasitas 4 digit, first_name dengan tipe data 
+VARCHAR2 berkapasitas 14 karakter, dan last_name dengan tipe data VARCHAR2 berkapasitas 13 karakter.
+
+-- No 11
+CREATE TABLE clients (
+    client_number   NUMBER(4) CONSTRAINT clients_client_num_pk PRIMARY KEY,
+    first_name      VARCHAR2(14),
+    last_name       VARCHAR2(13));
+Perintah ini berfungsi untuk membuat tabel baru di dalam database dengan nama clients yang memiliki 
+tiga kolom utama: client_number dengan tipe data NUMBER berkapasitas 4 digit yang berfungsi sebagai kunci 
+utama dengan constraint bernama clients_client_num_pk, first_name dengan tipe data VARCHAR2 berkapasitas 14
+karakter, dan last_name dengan tipe data VARCHAR2 berkapasitas 13 karakter.
+
+-- No 15
+CREATE TABLE clients (
+    client_number   NUMBER(4) CONSTRAINT clients_client_num_pk PRIMARY KEY,
+    last_name       VARCHAR2(13) CONSTRAINT clients_last_name_nn NOT NULL,
+    email           varchar2(80) CONSTRAINT clients_email_uk UNIQUE);
+Perintah ini berfungsi untuk membuat tabel baru di dalam database dengan nama clients yang memiliki tiga 
+kolom utama: client_number dengan tipe data NUMBER berkapasitas 4 digit yang berfungsi sebagai kunci utama 
+dengan constraint bernama clients_client_num_pk, last_name dengan tipe data VARCHAR2 berkapasitas 13 karakter
+ dengan constraint NOT NULL bernama clients_last_name_nn, dan email dengan tipe data VARCHAR2 berkapasitas 80 
+ karakter dengan constraint UNIQUE bernama clients_email_uk.
+
+-- No 16
+CREATE TABLE clients (
+    client_number   NUMBER(4) CONSTRAINT clients_client_num_pk PRIMARY KEY,
+    last_name       VARCHAR2(13) NOT NULL,
+    email           VARCHAR2(80));
+Perintah ini berfungsi untuk membuat tabel baru di dalam database dengan nama clients yang memiliki 
+tiga kolom utama: client_number dengan tipe data NUMBER berkapasitas 4 digit yang berfungsi sebagai kunci 
+utama dengan constraint bernama clients_client_num_pk, last_name dengan tipe data VARCHAR2 berkapasitas 13 
+karakter dengan constraint NOT NULL, dan email dengan tipe data VARCHAR2 berkapasitas 80 karakter.
+
+-- No 18
+CREATE TABLE clients (
+    client_number   NUMBER(6) NOT NULL,
+    first_name      VARCHAR2(20),
+    last_name       VARCHAR2(20),
+    phone           VARCHAR2(20),
+    email           VARCHAR2(10) NOT NULL,
+    CONSTRAINT clients_phone_email_uk UNIQUE (email, phone));
+Perintah ini berfungsi untuk membuat tabel baru di dalam database dengan nama clients yang memiliki lima 
+kolom utama: client_number dengan tipe data NUMBER berkapasitas 6 digit dengan constraint NOT NULL, first_name 
+dengan tipe data VARCHAR2 berkapasitas 20 karakter, last_name dengan tipe data VARCHAR2 berkapasitas 20 karakter,
+ phone dengan tipe data VARCHAR2 berkapasitas 20 karakter, dan email dengan tipe data VARCHAR2 berkapasitas 10 
+ karakter dengan constraint NOT NULL, serta menambahkan constraint UNIQUE bernama clients_phone_email_uk yang 
+ menggabungkan kolom email dan phone.
+
+-- No 20 ERROR
+CREATE TABLE clients (
+    client_number   NUMBER(6),
+    first_name      VARCHAR2(20),
+    last_name       VARCHAR2(20),
+    phone           VARCHAR2(20) CONSTRAINT clients_phone_email_uk
+                                 UNIQUE (email, phone),
+    email           VARCHAR2(10) CONSTRAINT NOT NULL,
+    CONSTRAINT emailclients_email NOT NULL,
+    CONSTRAINT clients_client_num_pk PRIMARY KEY (client_number));
+Perintah ini berfungsi untuk membuat tabel baru di dalam database dengan nama clients yang mengalami 
+kesalahan sintaks, karena kolom email didefinisikan dengan constraint NOT NULL tanpa nama yang benar, 
+adanya deklarasi constraint NOT NULL pada tingkat tabel yang tidak valid, serta penempatan constraint UNIQUE 
+pada kolom phone yang merujuk ke kolom email yang belum didefinisikan secara urut, sehingga menyebabkan 
+kegagalan eksekusi.
+
+-- No 27 ERROR
+INSERT INTO clients (
+    client_number, 
+    first_name, 
+    last_name,
+    phone,
+    email)
+VALUES (
+    7234,
+    'Lonny',
+    'Vigil',
+    4072220091,
+    'lbv@lbv.net');
+Perintah ini berfungsi untuk memasukkan data baru ke dalam tabel clients yang terdiri dari lima 
+kolom utama: client_number dengan nilai 7234, first_name dengan nilai Lonny, last_name dengan nilai Vigil,
+phone dengan nilai 4072220091, dan email dengan nilai lbv@lbv.net, yang kemungkinan akan menghasilkan 
+pesan kesalahan karena perbedaan tipe data antara nilai angka 4072220091 yang dimasukkan ke dalam kolom 
+phone yang didefinisikan sebagai VARCHAR2 atau batasan panjang karakter pada kolom ini.
+
+-- No 28
+CONSTRAINT clients_phone_email_uk UNIQUE (email, phone);
+Perintah ini berfungsi untuk menetapkan aturan integritas data pada tabel dengan nama clients berupa 
+constraint UNIQUE bernama clients_phone_email_uk yang mengharuskan kombinasi nilai pada kolom email dan 
+kolom phone bersifat unik atau tidak boleh memiliki pasangan nilai yang sama di dalam seluruh baris data 
+pada tabel ini.
+
+----- DP 14-2 -----
+-- No 9
+CREATE TABLE copy_job_history (
+    employee_id     NUMBER(6, 0),
+    start_date      DATE,
+    job_id          VARCHAR2(10),
+    department_id   NUMBER(4, 0),
+CONSTRAINT copy_jhist_id_st_date_pk PRIMARY KEY (
+    employee_id,
+    start_date));
+Perintah ini berfungsi untuk membuat tabel baru di dalam database dengan nama copy_job_history yang 
+memiliki empat kolom utama: employee_id dengan tipe data NUMBER berkapasitas 6 digit, start_date dengan 
+tipe data DATE, job_id dengan tipe data VARCHAR2 berkapasitas 10 karakter, dan department_id dengan tipe 
+data NUMBER berkapasitas 4 digit, serta menambahkan constraint PRIMARY KEY bernama copy_jhist_id_st_date_pk 
+yang menggabungkan kolom employee_id dan start_date sebagai kunci utama komposit.
+
+-- No 18
+CREATE TABLE copy_employees (
+    employee_id     NUMBER(6, 0) CONSTRAINT copy_emp_pk PRIMARY KEY,
+    first_name      VARCHAR2(20),
+    last_name       VARCHAR2(25),
+    department_id   NUMBER(4, 0) CONSTRAINT c_emps_dept_id_fk REFERENCES departments (department_id),
+    email           VARCHAR2(25));
+Perintah ini berfungsi untuk membuat tabel baru di dalam database dengan nama copy_employees yang
+memiliki lima kolom utama: employee_id dengan tipe data NUMBER berkapasitas 6 digit yang berfungsi 
+sebagai kunci utama dengan constraint bernama copy_emp_pk, first_name dengan tipe data VARCHAR2 berkapasitas
+20 karakter, last_name dengan tipe data VARCHAR2 berkapasitas 25 karakter, department_id dengan tipe 
+data NUMBER berkapasitas 4 digit yang berfungsi sebagai kunci asing (foreign key) dengan constraint bernama
+c_emps_dept_id_fk yang merujuk pada kolom department_id di tabel departments, dan email dengan tipe 
+data VARCHAR2 berkapasitas 25 karakter.
+
+-- No 19
+CREATE TABLE copy_employees (
+    employee_id     NUMBER(6, 0) CONSTRAINT copy_emp_pk PRIMARY KEY,
+    first_name      VARCHAR2(20),
+    last_name       VARCHAR2(25),
+    department_id   NUMBER(4, 0),
+    email           VARCHAR2(25),
+CONSTRAINT c_emps_dept_id_fk FOREIGN KEY (department_id) REFERENCES departments (department_id));
+Perintah ini berfungsi untuk membuat tabel baru di dalam database dengan nama copy_employees yang 
+memiliki lima kolom utama: employee_id dengan tipe data NUMBER berkapasitas 6 digit yang berfungsi sebagai 
+kunci utama dengan constraint bernama copy_emp_pk, first_name dengan tipe data VARCHAR2 berkapasitas 20 
+karakter, last_name dengan tipe data VARCHAR2 berkapasitas 25 karakter, department_id dengan tipe data NUMBER 
+berkapasitas 4 digit, dan email dengan tipe data VARCHAR2 berkapasitas 25 karakter, serta menambahkan 
+constraint FOREIGN KEY bernama c_emps_dept_id_fk yang merujuk pada kolom department_id di tabel departments.
+
+-- No 23 ERROR
+CREATE TABLE copy_employees (
+    employee_id     NUMBER(6, 0) CONSTRAINT copy_emp_pk PRIMARY KEY,
+    first_name      VARCHAR2(20),
+    last_name       VARCHAR2(25),
+    department_id   NUMBER(4, 0),
+    email           VARCHAR2(25),
+CONSTRAINT cdept_dept_id_fk FOREIGN KEY (department_id) REFERENCES copy_departments (department_id));
+Perintah ini berfungsi untuk membuat tabel baru di dalam database dengan nama copy_employees yang memiliki
+lima kolom utama: employee_id dengan tipe data NUMBER berkapasitas 6 digit yang berfungsi sebagai kunci utama 
+dengan constraint bernama copy_emp_pk, first_name dengan tipe data VARCHAR2 berkapasitas 20 karakter, last_name 
+dengan tipe data VARCHAR2 berkapasitas 25 karakter, department_id dengan tipe data NUMBER berkapasitas 4 digit,
+dan email dengan tipe data VARCHAR2 berkapasitas 25 karakter, serta menambahkan constraint FOREIGN KEY bernama
+cdept_dept_id_fk yang merujuk pada kolom department_id di tabel copy_departments.
+
+-- No 24
+CREATE TABLE copy_employees (
+    employee_id     NUMBER(6, 0) CONSTRAINT copy_emp_pk PRIMARY KEY,
+    first_name      VARCHAR2(20),
+    last_name       VARCHAR2(25),
+    department_id   NUMBER(4, 0),
+    email           VARCHAR2(25),
+CONSTRAINT cdept_dept_id_fk FOREIGN KEY (department_id) REFERENCES copy_departments (department_id) ON DELETE CASCADE);
+Perintah ini berfungsi untuk membuat tabel baru di dalam database dengan nama copy_employees yang 
+memiliki lima kolom utama: employee_id dengan tipe data NUMBER berkapasitas 6 digit yang berfungsi 
+sebagai kunci utama dengan constraint bernama copy_emp_pk, first_name dengan tipe data VARCHAR2 berkapasitas
+20 karakter, last_name dengan tipe data VARCHAR2 berkapasitas 25 karakter, department_id dengan tipe data 
+NUMBER berkapasitas 4 digit, dan email dengan tipe data VARCHAR2 berkapasitas 25 karakter, serta menambahkan 
+constraint FOREIGN KEY bernama cdept_dept_id_fk yang merujuk pada kolom department_id di tabel copy_departments
+dengan aturan ON DELETE CASCADE yang akan menghapus data di tabel copy_employees secara otomatis jika data terkait di 
+tabel copy_departments dihapus.
+
+-- No 25
+CREATE TABLE copy_employees (
+    employee_id     NUMBER(6, 0) CONSTRAINT copy_emp_pk PRIMARY KEY,
+    first_name      VARCHAR2(20),
+    last_name       VARCHAR2(25),
+    department_id   NUMBER(4, 0),
+    email           VARCHAR2(25),
+CONSTRAINT cdept_dept_id_fk FOREIGN KEY (department_id) REFERENCES copy_departments (department_id) ON DELETE SET NULL);
+Perintah ini berfungsi untuk membuat tabel baru di dalam database dengan nama copy_employees yang memiliki 
+lima kolom utama: employee_id dengan tipe data NUMBER berkapasitas 6 digit yang berfungsi sebagai kunci utama 
+dengan constraint bernama copy_emp_pk, first_name dengan tipe data VARCHAR2 berkapasitas 20 karakter, last_name 
+dengan tipe data VARCHAR2 berkapasitas 25 karakter, department_id dengan tipe data NUMBER berkapasitas 4 digit, 
+dan email dengan tipe data VARCHAR2 berkapasitas 25 karakter, serta menambahkan constraint FOREIGN KEY bernama 
+cdept_dept_id_fk yang merujuk pada kolom department_id di tabel copy_departments dengan aturan ON DELETE SET NULL
+yang akan mengubah nilai pada kolom department_id menjadi null di tabel copy_employees secara otomatis jika data 
+terkait di tabel copy_departments dihapus.
+
+-- No 28
+CREATE TABLE copy_job_history (
+    employee_id     NUMBER(6, 0),
+    start_date      DATE,
+    end_date        DATE,
+    job_id          VARCHAR2(10),
+    department_id   NUMBER(4, 0),
+CONSTRAINT cjhist_emp_id_st_date_pk PRIMARY KEY (employee_id, start_date), 
+CONSTRAINT chjhist_end_ck  CHECK (end_date > start_date));
+Perintah ini berfungsi untuk membuat tabel baru di dalam database dengan nama copy_job_history yang memiliki
+lima kolom utama: employee_id dengan tipe data NUMBER berkapasitas 6 digit, start_date dengan tipe data DATE, 
+end_date dengan tipe data DATE, job_id dengan tipe data VARCHAR2 berkapasitas 10 karakter, dan department_id 
+dengan tipe data NUMBER berkapasitas 4 digit, serta menambahkan constraint PRIMARY KEY bernama cjhist_emp_id_st_date_pk 
+yang menggabungkan kolom employee_id dan start_date sebagai kunci utama komposit, dan constraint CHECK bernama 
+chjhist_end_ck yang memastikan nilai pada kolom end_date selalu lebih besar daripada nilai pada kolom start_date.
+
+-- No 31
+salary NUMBER(8, 2) 
+CONSTRAINT employees_min_sal_ck 
+    CHECK (salary > 0);
+
+CONSTRAINT employees_min_sal_ck CHECK (salary > 0);
+Perintah ini berfungsi untuk mendefinisikan kolom salary dengan tipe data NUMBER berkapasitas 8 
+digit dengan 2 digit di belakang koma, serta menambahkan constraint CHECK bernama employees_min_sal_ck 
+yang memastikan nilai pada kolom salary selalu lebih besar dari 0.
+
+----- DP 14-3 -----
+-- No 8
+ALTER TABLE employees
+ADD CONSTRAINT emp_id_pk PRIMARY KEY (employee_id);
+Perintah ini berfungsi untuk mendefinisikan kolom salary dengan tipe data NUMBER berkapasitas 8 digit 
+dengan 2 digit di belakang koma, serta menambahkan constraint CHECK bernama employees_min_sal_ck yang 
+memastikan nilai pada kolom salary selalu lebih besar dari 0.
+
+-- No 11
+ALTER TABLE employees
+ADD CONSTRAINT emp_dept_fk FOREIGN KEY (department_id)
+    REFERENCES departments (department_id) ON DELETE CASCADE;
+Perintah ini berfungsi untuk melakukan modifikasi pada tabel employees dengan menambahkan constraint 
+FOREIGN KEY bernama emp_dept_fk pada kolom department_id yang merujuk ke kolom department_id di tabel 
+departments, serta menyertakan aturan ON DELETE CASCADE yang akan menghapus data di tabel employees secara 
+otomatis jika data terkait di tabel departments dihapus.
+
+-- No 12
+ALTER TABLE employees
+    MODIFY (email CONSTRAINT emp_email_nn NOT NULL);
+Perintah ini berfungsi untuk melakukan modifikasi pada struktur tabel employees dengan menetapkan 
+constraint NOT NULL pada kolom email dengan nama constraint emp_email_nn, yang memastikan kolom ini 
+tidak boleh berisi nilai kosong atau null.
+
+-- No 15
+ALTER TABLE copy_departments
+DROP CONSTRAINT c_dept_dept_id_pk CASCADE;
+Perintah ini berfungsi untuk menghapus constraint dengan nama c_dept_dept_id_pk dari tabel 
+copy_departments, di mana penggunaan opsi CASCADE secara otomatis akan menghapus semua constraint lain, 
+seperti foreign key, yang bergantung pada primary key ini.
+
+-- No 19
+ALTER TABLE copy_departments
+DISABLE CONSTRAINT c_dept_dept_id_pk CASCADE;
+Perintah ini berfungsi untuk menonaktifkan constraint dengan nama c_dept_dept_id_pk pada tabel 
+copy_departments, di mana penggunaan opsi CASCADE secara otomatis akan menonaktifkan semua constraint 
+lain yang bergantung pada primary key ini, seperti foreign key yang merujuk padanya.
+
+-- No 20
+ALTER TABLE copy_departments
+ENABLE CONSTRAINT c_dept_dept_id_pk;
+Perintah tersebut berfungsi untuk mengaktifkan kembali constraint bernama c_dept_dept_id_pk 
+pada tabel copy_departments yang sebelumnya telah dinonaktifkan. Setelah constraint ini diaktifkan, 
+database akan kembali menegakkan aturan unik pada kolom tersebut.
+
+-- No 26
+SELECT 
+    constraint_name,
+    table_name,
+    constraint_type,
+    status
+FROM USER_CONSTRAINS
+WHERE table_name = 'COPY_EMPLOYEES';
+Perintah tersebut berfungsi untuk menampilkan daftar constraint yang ada pada tabel COPY_EMPLOYEES dengan 
+mengambil informasi berupa nama constraint, nama tabel, tipe constraint, dan status aktif atau tidaknya 
+constraint tersebut dari tampilan data dictionary USER_CONSTRAINTS. Perlu diperhatikan bahwa nama tabel 
+dalam klausa WHERE biasanya harus ditulis dalam huruf kapital untuk mencocokkan format penyimpanan di dalam 
+database Oracle.
+
+----- DP 15-1 -----
+-- No 9
+CREATE VIEW view_employees AS 
+    SELECT 
+        employee_id,
+        first_name, 
+        last_name,
+        email
+    FROM employees
+    WHERE employee_id BETWEEN 100 and 124;
+
+SELECT *
+FROM view_employees;
+Perintah pertama berfungsi untuk membuat sebuah objek virtual yang disebut view dengan nama view_employees, 
+yang menyimpan kueri SELECT untuk menampilkan kolom employee_id, first_name, last_name, dan email dari tabel 
+employees, namun hanya bagi baris data yang memiliki nilai employee_id di antara 100 sampai 124. Dan Perintah 
+kedua berfungsi untuk menampilkan seluruh data yang berhasil disaring oleh view tersebut dengan menjalankan 
+kueri SELECT terhadap view_employees yang telah dibuat sebelumnya.
+
+-- No 15
+CREATE OR REPLACE VIEW view_euro_countries AS
+    SELECT
+        country_id,
+        region_id,
+        country_name,
+        capitol
+    FROM wf_countries
+    WHERE location LIKE '%Europe';
+
+SELECT *
+FROM view_euro_countries
+ORDER BY country_name;
+Perintah pertama berfungsi untuk membuat atau memperbarui sebuah objek virtual bernama view_euro_countries 
+yang menyimpan kueri SELECT untuk mengambil kolom country_id, region_id, country_name, dan capitol dari tabel 
+wf_countries, dengan batasan hanya menampilkan data yang kolom location-nya mengandung kata Europe. Dan 
+Perintah kedua berfungsi untuk menampilkan seluruh data yang telah difilter oleh view tersebut, sekaligus 
+mengurutkan hasil tampilannya berdasarkan kolom country_name secara abjad.
+
+-- No 18
+CREATE OR REPLACE VIEW view_euro_countries AS
+    SELECT 
+        country_id,
+        country_name,
+        capitol
+    FROM wf_countries
+    WHERE location LIKE '%Europe';
+Perintah tersebut berfungsi untuk membuat atau memperbarui sebuah objek virtual dengan nama view_euro_countries 
+yang menyimpan kueri untuk mengambil kolom country_id, country_name, dan capitol dari tabel wf_countries, 
+dengan batasan hanya menampilkan baris data yang memiliki nilai kolom location mengandung kata Europe.
+
+-- No 19
+CREATE OR REPLACE VIEW view_euro_countries AS 
+    SELECT 
+        country_id AS "ID",
+        country_name AS "Country",
+        capitol AS "Capitol City"
+    FROM wf_countries
+    WHERE location LIKE '%Europe';
+
+CREATE OR REPLACE VIEW view_euro_countries (
+    "ID",
+    "Country",
+    "Capitol City") AS
+    SELECT
+        country_id,
+        country_name, 
+        capitol
+    FROM wf_countries
+    WHERE location LIKE '%Europe';
+Perintah pertama menggunakan alias di dalam klausa SELECT dengan kata kunci AS tepat setelah nama kolom asli.
+Perintah kedua menggunakan daftar alias kolom yang diletakkan langsung setelah nama view di dalam tanda kurung 
+sebelum kata kunci AS.
+
+-- No 21
+CREATE OR REPLACE VIEW view_euro_countries (
+    "ID",
+    "Country",
+    "Capitol City", 
+    "Region") As
+    SELECT 
+        c.country_id,
+        c.country_name,
+        c.capitol,
+        r.region_name
+    FROM wf_countries c
+        JOIN wf_world_regions r
+    USING (region_id)
+    WHERE location LIKE '%Europe';
+
+SELECT * 
+FROM view_euro_countries;
+Perintah pertama berfungsi untuk membuat atau memperbarui view bernama view_euro_countries dengan 
+mendefinisikan empat alias kolom, yaitu ID, Country, Capitol City, dan Region. Kueri di dalamnya mengambil 
+data dari tabel wf_countries yang digabungkan dengan tabel wf_world_regions menggunakan kolom region_id 
+sebagai penghubung, dengan filter baris yang hanya menampilkan negara dengan lokasi mengandung kata Europe.
+
+-- No 23
+CREATE OR REPLACE VIEW view_high_pop (
+    "Region ID",
+    "Highest population") AS
+    SELECT
+        region_id,
+        MAX(population)
+    FROM wf_countries
+    GROUP BY region_id;
+
+SELECT *
+FROM view_high_pop;
+Perintah pertama berfungsi untuk membuat atau memperbarui view bernama view_high_pop dengan menentukan dua 
+alias kolom yaitu Region ID dan Highest population. Kueri di dalamnya mengambil data region_id dan nilai 
+maksimum dari kolom population pada tabel wf_countries, kemudian mengelompokkan hasil tersebut berdasarkan 
+region_id menggunakan fungsi agregat MAX. Perintah kedua berfungsi untuk menampilkan seluruh data dari view 
+tersebut, yang menyajikan daftar ID wilayah beserta jumlah populasi tertinggi yang ditemukan di masing-masing 
+wilayah tersebut.
+
+-- No 24
+CREATE OR REPLACE VIEW view_euro_countries AS
+    SELECT
+        country_id,
+        region_id,
+        country_name, 
+        capitol
+    FROM wf_countries
+    WHERE location LIKE '%Europe';
+Perintah tersebut berfungsi untuk membuat atau memperbarui sebuah objek virtual dengan nama 
+view_euro_countries yang menyimpan kueri untuk mengambil kolom country_id, region_id, country_name, 
+dan capitol dari tabel wf_countries, dengan batasan hanya menampilkan baris data yang memiliki nilai 
+kolom location mengandung kata Europe.
+
+----- DP 15-2 -----
+-- No 9
+CREATE VIEW view_dept50 AS 
+    SELECT 
+        department_id,
+        employee_id,
+        first_name, 
+        last_name,
+        salary
+    FROM copy_employees
+    WHERE department_id = 50;
+
+UPDATE view_dept50
+SET department_id = 90
+WHERE employee_id = 124;
+Perintah pertama berfungsi untuk membuat sebuah view bernama view_dept50 yang menampilkan kolom department_id, 
+employee_id, first_name, last_name, dan salary dari tabel copy_employees, dengan filter yang hanya menyertakan 
+pegawai dari departemen nomor 50. Perintah kedua berfungsi untuk mencoba mengubah nilai department_id pada 
+pegawai dengan employee_id 124 menjadi 90 melalui view tersebut. Namun, perlu diketahui bahwa setelah operasi 
+update ini berhasil dijalankan, baris data tersebut akan hilang dari view view_dept50 karena baris tersebut 
+tidak lagi memenuhi syarat WHERE (yaitu department_id = 50) yang didefinisikan pada saat pembuatan view.
+
+-- No 10
+CREATE OR REPLACE VIEW view_dept50 AS
+    SELECT
+        department_id,
+        employee_id,
+        first_name, 
+        last_name, 
+        salary
+    FROM employees
+    WHERE department_id = 50
+WITH CHECK OPTION CONSTRAINT view_dept50_check;
+Perintah tersebut berfungsi untuk membuat atau memperbarui view bernama view_dept50 yang menampilkan 
+data pegawai dari departemen 50. Penambahan klausa WITH CHECK OPTION CONSTRAINT view_dept50_check berfungsi 
+untuk memastikan bahwa setiap operasi INSERT atau UPDATE yang dilakukan melalui view ini harus tetap memenuhi 
+kriteria filter (department_id = 50). Dengan kata lain, jika Anda mencoba mengubah department_id menjadi nilai 
+selain 50 melalui view ini, sistem akan menolak perubahan tersebut guna menjaga integritas data dalam view.
+
+-- No 11
+UPDATE view_dept50
+SET department_id = 90
+WHERE employee_id = 124;
+Karena Anda sebelumnya telah mendefinisikan view view_dept50 dengan klausa WITH CHECK OPTION, 
+maka setiap operasi pembaruan (UPDATE) wajib menghasilkan data yang tetap sesuai dengan filter WHERE pada 
+definisi view tersebut, yaitu department_id harus tetap bernilai 50.
+
+-- No 12
+CREATE OR REPLACE VIEW view_dept50 AS
+    SELECT 
+        department_id,
+        employee_id,
+        first_name,
+        last_name,
+        salary
+    FROM employees
+    WHERE department_id = 50
+WITH READ ONLY;
+Perintah tersebut berfungsi untuk membuat atau memperbarui view bernama view_dept50 yang menampilkan data 
+pegawai dari departemen 50 dengan menambahkan klausa WITH READ ONLY.
+
+----- DP 15-3 -----
+-- No 8
+SELECT 
+    e.last_name.
+    e.salary,
+    e.department_id,
+    d.maxsal
+FROM employees e (
+    SELECT 
+        department_id,
+        max(salary) maxsal
+    FROM employees
+    GROUP BY department_id) d
+WHERE e.department_id = d.department_id
+AND e.salary = d.maxsal;
+Kueri ini menggunakan teknik inline view, yaitu sebuah kueri SELECT di dalam klausa FROM (diberi alias d). 
+Kueri di dalam tersebut menghitung gaji maksimum untuk setiap departemen. Kemudian, hasil dari inline view 
+tersebut dihubungkan (JOIN) dengan tabel employees (alias e) berdasarkan department_id dan kondisi bahwa gaji 
+pegawai tersebut harus sama dengan gaji maksimum yang telah dihitung sebelumnya.
+
+-- No 9
+SELECT 
+    ROWNUM AS "Longest employed", 
+    last_name,
+    hire_date
+FROM (
+    SELECT last_name, hire_date
+    FROM employees
+    ORDER BY hire_date ASC
+)
+WHERE ROWNUM <= 5;
+Perintah tersebut sudah benar secara logika karena subquery melakukan pengurutan data terlebih dahulu 
+sebelum ROWNUM membatasi hasilnya menjadi lima baris pertama.
+
+-- No 10
+SELECT
+    ROWNUM AS "Longest employed".
+    last_name,
+    hire_date
+FROM (
+    SELECT 
+        last_name,
+        hire_date
+    FROM employees
+    ORDER BY hire_date)
+WHERE ROWNUM <= 5;
+Perintah tersebut sudah benar secara logika karena subquery melakukan pengurutan data terlebih dahulu 
+sebelum ROWNUM membatasi hasilnya menjadi lima baris pertama.
+
+----- DP 16-1 -----
+-- No 13
+CREATE SEQUENCE runner_id_seq
+    INCREMENT BY 1
+    START WITH 1
+    MAXVALUE 50000
+    NOCACHE
+    NOCYCLE;
+Perintah tersebut berfungsi untuk membuat sebuah objek sequence baru bernama runner_id_seq yang akan 
+menghasilkan nilai angka berurutan dimulai dari 1, dengan penambahan 1 setiap kali dipanggil, batas 
+maksimum 50.000, serta tanpa fitur cache maupun pengulangan nilai.
+
+-- No 17
+CREATE SEQUENCE runner_id_seq
+    INCREMENT BY 1
+    START WITH 1
+    MAXVALUE 50000
+    NOCACHE
+    NOCYCLE;
+Perintah tersebut membuat urutan angka otomatis bernama runner_id_seq yang akan menambah satu angka 
+setiap kali digunakan, dimulai dari satu hingga maksimal lima puluh ribu tanpa menyimpan nilai dalam 
+memori dan tanpa melakukan pengulangan.
+
+-- No 20
+INSERT INTO departments (
+    department_id,
+    department_name,
+    location_id)
+VALUES (
+    department_seq.NEXTVAL,
+    'Support',
+    2500);
+Perintah tersebut menambahkan satu baris data baru ke dalam tabel departments dengan mengisi kolom 
+department_id menggunakan nilai berikutnya yang dihasilkan oleh sequence department_seq, sementara 
+kolom lainnya diisi dengan nilai Support dan 2500.
+
+-- No 26
+CREATE TABLE runners (
+    runner_id       NUMBER(6, 0) CONSTRAINT runner_id-pk PRIMARY KEY,
+    first_name      VARCHAR2(30),
+    last_name       VARCHAR2(30));
+Perintah tersebut membuat tabel baru bernama runners dengan tiga kolom, di mana kolom runner_id 
+didefinisikan sebagai kunci primer (primary key) yang menggunakan tipe data angka dengan enam digit presisi.
+
+-- No 28
+INSERT INTO runners (
+    runner_id,
+    first_name, 
+    last_name)
+VALUES (
+    runner_id_seq.NEXTVAL,
+    'Adam',
+    'Curtis');
+Perintah tersebut menambahkan satu baris data baru ke tabel runners dengan menggunakan nilai 
+berikutnya dari sequence runner_id_seq sebagai ID unik untuk pelari bernama Adam Curtis.
+
+-- No 29
+SELECT
+    runner_id,
+    first_name, 
+    last_name
+FROM runners;
+
+-- No 30
+SELECT 
+    runner_id_seq.CURRVAL
+FROM dual;
+
+-- No 33
+SELECT 
+    sequence_name,
+    min_value,
+    max_value,
+    last_number AS "Next Number"
+FROM USER_SEQUENCES
+WHERE sequence_name = 'RUNNER_ID_SEQ';
+
+-- No 34
+ALTER SEQUENCE 
+    runner_id_seq
+    INCREMENT BY 1
+    MAXVALUE 999999
+    NOCACHE
+    NOCYCLE;
+
+-- No 35 ERROR
+ALTER SEQUENCE 
+    runner_id_seq
+    INCREMENT BY 1
+    MAXVALUE 90
+    NOCACHE
+    NOCYCLE;
+
+-- No 37
+DROP SEQUENCE runner_id_seq;
+
+----- DP 16-2 -----
+-- No 12
+CREATE INDEX wf_cont_req_id_idx
+ON wf_countries (region_id);
+
+-- No 16
+CREATE INDEX emps_name_idx
+ON employees (first_name, last_name);
+
+-- No 19
+SELECT DISTINCT
+    ic.index_name,
+    ic.column_name,
+    ic.columen_position,
+    id.uniqueness
+FROM
+    user_indexes id,
+    user_ind_columns ic,
+WHERE
+    id.table_name = ic.table_name
+AND ic.table_name = 'EMPLOYEES';
+
+-- No 21
+CREATE INDEX upper_last_name_idx
+ON employees (UPPER(last_name));
+
+SELECT *
+FROM employees
+WHERE UPPER(last_name) = 'KING';
+
+-- No 23
+CREATE INDEX upper_last_name_idx
+ON employees (UPPER(last_name));
+
+SELECT *
+FROM employees
+WHERE UPPER(last_name) LIKE 'KIN%';
+
+-- No 24
+SELECT *
+FROM employees
+WHERE UPPER (last_name) IS NOT NULL
+ORDER BY UPPER (last_name);
+
+-- No 26
+SELECT 
+    first_name,
+    last_name,
+    hire_date
+FROM employees
+WHERE TO_CHAR (hire_date, 'yyyy') = '1987';
+
+-- No 27
+CREATE INDEX emp_hire_year_idx
+ON employees (TO_CHAR(hire_date, 'yyyy'));
+
+SELECT 
+    first_name,
+    last_name,
+    hire_date
+FROM employees
+WHERE TO_CHAR (hire_date, 'yyyy') = '1987';
+
+-- No 29
+DROP INDEX upper_last_name_idx;
+DROP INDEX emps_name_idx;
+DROP INDEX emp_hire_year_idx;
+
+-- No 32
+CREATE [PUBLIC] SYNONYM SYNONYM
+FOR object;
+
+-- No 33
+CREATE SYNONYM amy_emps
+FOR amy_copy_employees;
+
+----- DP 17-3 -----
+-- No 13
+SELECT 
+    first_name,
+    last_name
+FROM employees
+WHERE REGEXP_LIKE (first_name, '^Ste(v|ph)en$');
+
+-- No 16
+SELECT
+    last_name,
+    REGEXP_REPLACE (last_name, '^H(a|e|i|o|u)', '**')
+    AS "Name Changed"
+FROM employees;
+
+-- No 17
+SELECT 
+    country_name, 
+    REGEXP_COUNT (country_name, '(ab)')
+    AS "Count of 'ab'"
+FROM wf_countries
+WHERE REGEXP_COUNT (country_name, '(ab)') > 0;
+
+-- No 19
+ALTER TABLE employees
+ADD CONSTRAINT email_addr_chk
+CHECK (REGEXP_LIKE(email, '@'));
+
+-- No 20
+CREATE TABLE my_contacts (
+    first_name  VARCHAR2(15),
+    last_name   VARCHAR2(15),
+    email       VARCHAR2(30) CHECK (REGEXP_LIKE(email, '.+@.+\..+')));
+
+----- DP 18-1 -----
+-- No 12
+UPDATE copy_departments
+SET manager_id = 101
+WHERE department_id - 60;
+
+SAVEPOINT one;
+
+-- No 13
+INSERT INTO copy_departments (
+    department_id,
+    department_name,
+    manager_id, location_id)
+VALUES (
+    130,
+    'Estate Management',
+    102,
+    1500);
+
+UPDATE copy_departments
+SET department_id = 140;
+
+ROLLBACK TO SAVEPOINT one;
+
+COMMIT;
